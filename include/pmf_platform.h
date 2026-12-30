@@ -1,0 +1,44 @@
+#ifndef PMF_PLATFORM_H_
+#define PMF_PLATFORM_H_
+
+#include <stdatomic.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#define pmf_likely(x) __builtin_expect(!!(x), 1)
+#define pmf_unlikely(x) __builtin_expect(!!(x), 0)
+
+#define pmf_unreachable() (__builtin_unreachable())
+
+typedef uint64_t pmf_u64;
+typedef uint32_t pmf_u32;
+typedef uint16_t pmf_u16;
+typedef uint8_t pmf_u8;
+
+typedef int64_t pmf_i64;
+typedef int32_t pmf_i32;
+typedef int16_t pmf_i16;
+typedef int8_t pmf_i8;
+
+#define PMF_ATOMIC(x) _Atomic(x)
+#define PMF_ATOMIC_INIT(obj, x) atomic_init(obj, x)
+#define PMF_ATOMIC_RELAXED memory_order_relaxed
+#define PMF_ATOMIC_RELEASE memory_order_release
+#define PMF_ATOMIC_ACQUIRE memory_order_acquire
+#define PMF_ATOMIC_SEQ_CST memory_order_seq_cst
+#define PMF_ATOMIC_ACQ_REL memory_order_acq_rel
+
+#define PMF_ATOMIC_LOAD(obj, order) atomic_load_explicit(obj, order)
+#define PMF_ATOMIC_CAS(obj, old, desired, order1, order2)                      \
+  atomic_compare_exchange_weak_explicit(obj, old, desired, order1, order2)
+
+#define PMF_ATOMIC_FETCH_ADD(obj, int, order)                                  \
+  atomic_fetch_add_explicit(obj, int, order)
+
+#define PMF_ATOMIC_FETCH_SUB(obj, int, order)                                  \
+  atomic_fetch_sub_explicit(obj, int, order)
+
+#define PMF_NULL NULL
+
+#endif
