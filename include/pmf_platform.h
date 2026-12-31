@@ -6,6 +6,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#define pmf_alignas(x) _Alignas(x)
+
 #define pmf_likely(x) __builtin_expect(!!(x), 1)
 #define pmf_unlikely(x) __builtin_expect(!!(x), 0)
 
@@ -30,6 +32,8 @@ typedef int8_t pmf_i8;
 #define PMF_ATOMIC_ACQ_REL memory_order_acq_rel
 
 #define PMF_ATOMIC_LOAD(obj, order) atomic_load_explicit(obj, order)
+#define PMF_ATOMIC_STORE(obj, obj2, order)                                     \
+  atomic_store_explicit(obj, obj2, order)
 #define PMF_ATOMIC_CAS(obj, old, desired, order1, order2)                      \
   atomic_compare_exchange_weak_explicit(obj, old, desired, order1, order2)
 

@@ -11,14 +11,19 @@
 #define PMF_NIL_IDX 0xFFFFFFFF /* UINT32_MAX */
 
 struct pmf_order_level {
-  pmf_u64 head;
+  PMF_ATOMIC(pmf_u64) head;
 
-  pmf_u32 *next;
+  PMF_ATOMIC(pmf_u32) * next;
   pmf_u64 *free_bmp;
 
   pmf_u64 block_count;
 
   pmf_u8 _pad[PMF_CACHE_ALIGN - 32];
+};
+
+struct pmf_allocator {
+  pmf_alignas(PMF_CACHE_ALIGN) pmf_u64 frame_count;
+  pmf_u8 initialized;
 };
 
 #endif
