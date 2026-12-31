@@ -6,6 +6,7 @@
 #define PMF_ENOMEM 1
 #define PMF_EINVAL 2
 #define PMF_EOFLOW 3
+#define PMF_DBFREE 4
 
 #define PMF_MAX_ORDER 10
 #define PMF_CACHE_ALIGN 64

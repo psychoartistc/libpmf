@@ -105,3 +105,39 @@ int pmf_alloc_order(struct pmf_allocator *alloc, pmf_u64 order,
     return 0;
   }
 }
+
+int pmf_free_order(struct pmf_allocator *alloc, pmf_u32 idx, pmf_u64 order) {
+  if (pmf_unlikely(!alloc))
+    return -PMF_EINVAL;
+
+  for (;;) {
+    if (order > PMF_MAX_ORDER)
+      return -PMF_EINVAL;
+
+    struct pmf_order_level *lvl = &alloc->levels[order];
+
+    if (idx >= lvl->block_count || idx == PMF_NIL_IDX)
+      return -PMF_EINVAL;
+
+    if (order >= PMF_MAX_ORDER) {
+      if (!pmf_bitmap_try_set(lvl, idx))
+        return -PMF_DBFREE;
+
+      pmf_lf_stack_push(lvl, idx);
+      return 0;
+    }
+
+    pmf_u32 buddy = idx ^ 1u;
+    if (buddy < lvl->block_count && pmf_bitmap_try_clear(lvl, buddy)) {
+      idx >>= 1;
+      ++order;
+      continue;
+    }
+
+    if (!pmf_bitmap_try_set(lvl, idx))
+      return -PMF_DBFREE;
+
+    pmf_lf_stack_push(lvl, idx);
+    return 0;
+  }
+}
