@@ -30,7 +30,7 @@ int pmf_allocator_init_levels(struct pmf_allocator *alloc,
                               struct pmf_metadata *mt,
                               struct pmf_level_space *space);
 
-int pmf_claim_mmap_type(struct pmf_allocator *alloc, pmf_u8 type);
+int pmf_claim_mmap_type(struct pmf_allocator *alloc, pmf_u64 type);
 
 int pmf_alloc_order(struct pmf_allocator *alloc, pmf_u64 order,
                     pmf_u32 *out_idx);

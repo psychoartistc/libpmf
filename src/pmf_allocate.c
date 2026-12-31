@@ -247,4 +247,39 @@ struct pmf_alloc_result pmf_allocate(struct pmf_allocator *alloc,
       .phys = pfn * PMF_PAGE_SIZE, .error = 0, .ok = 1};
 }
 
-int pmf_free(struct pmf_allocator *alloc, pmf_u64 at, pmf_u64 count) {}
+int pmf_claim_mmap_type(struct pmf_allocator *alloc, pmf_u64 type) {
+  struct pmf_mmap *mmap = pmf_get_mmap();
+
+  for (pmf_u64 i = 0; i < mmap->entries_count; ++i) {
+    struct pmf_mmap_entry *e = mmap->entries[i];
+
+    if (!e || e->type != type)
+      continue;
+
+    int r = pmf_free_block_range(alloc, e->base, e->length);
+    if (r < 0)
+      return r;
+  }
+  return 0;
+}
+
+int pmf_free(struct pmf_allocator *alloc, pmf_u64 at, pmf_u64 count) {
+  if (count == 0)
+    return -PMF_EINVAL;
+
+  pmf_u64 order = pmf_order_for_count(count);
+
+  if (order > PMF_MAX_ORDER)
+    return -PMF_BADORD;
+
+  if ((at % PMF_PAGE_SIZE) != 0)
+    return -PMF_EINVAL;
+
+  pmf_u64 pfn = at / PMF_PAGE_SIZE;
+
+  if ((pfn & (((pmf_u64)1 << order) - 1)) != 0)
+    return -PMF_EINVAL;
+
+  return pmf_free_order(alloc, (pmf_u32)(pfn >> order), order);
+  // return r;
+}
