@@ -11,7 +11,10 @@ struct pmf_metadata {
   pmf_u8 ok;
 };
 
-struct pmf_metadata pmf_reserve_metadata();
+struct pmf_metadata pmf_reserve_metadata(pmf_u64 bytes, pmf_u8 type);
+
+int pmf_allocator_init_levels(struct pmf_allocator *alloc,
+                              struct pmf_metadata *mt);
 
 int pmf_claim_mmap_type(struct pmf_allocator *alloc, pmf_u8 type);
 
