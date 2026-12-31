@@ -37,4 +37,10 @@ struct pmf_allocator {
   pmf_u64 frame_count;
 };
 
+struct pmf_alloc_result {
+  pmf_u64 phys;
+  pmf_i32 error;
+  pmf_u8 ok;
+};
+
 #endif
