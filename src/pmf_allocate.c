@@ -52,6 +52,7 @@ int pmf_metadata_bytes_needed(struct pmf_allocator *alloc,
     struct pmf_order_level *lvl = &alloc->levels[order];
     lvl->block_count = block_cnt;
 
+    /* i havent thought of a better way to store metadata byte count */
     out->next_bytes[order] =
         pmf_align_up(block_cnt * sizeof(pmf_u32), PMF_CACHE_ALIGN);
 
@@ -272,11 +273,13 @@ int pmf_free(struct pmf_allocator *alloc, pmf_u64 at, pmf_u64 count) {
   if (order > PMF_MAX_ORDER)
     return -PMF_BADORD;
 
+  /* not page aligned */
   if ((at % PMF_PAGE_SIZE) != 0)
     return -PMF_EINVAL;
 
   pmf_u64 pfn = at / PMF_PAGE_SIZE;
 
+  /* not aligned to the order */
   if ((pfn & (((pmf_u64)1 << order) - 1)) != 0)
     return -PMF_EINVAL;
 
