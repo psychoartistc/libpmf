@@ -1,4 +1,5 @@
 #include "pmf_allocate.h"
+#include "pmf_bitmap.h"
 #include "pmf_lf_stack.h"
 #include "pmf_utils.h"
 
@@ -62,4 +63,45 @@ int pmf_allocator_init_levels(struct pmf_allocator *alloc,
   }
 
   return 0;
+}
+
+int pmf_alloc_order(struct pmf_allocator *alloc, pmf_u64 order,
+                    pmf_u32 *out_idx) {
+  if (order > PMF_MAX_ORDER)
+    return -PMF_EINVAL;
+
+  struct pmf_order_level *lvl = &alloc->levels[order];
+
+  for (;;) {
+    pmf_u32 idx;
+
+    if (pmf_lf_stack_pop(lvl, &idx) >= 0) {
+      if (pmf_bitmap_try_clear(lvl, idx)) {
+        *out_idx = idx;
+        return 0;
+      }
+      continue;
+    }
+
+    pmf_u32 parent;
+    int r = pmf_alloc_order(alloc, order + 1, &parent);
+    if (r < 0)
+      return r;
+
+    pmf_u32 child0 = parent * 2;
+    pmf_u32 child1 = child0 + 1;
+
+    /* the split made an invalid child */
+    if (child0 >= lvl->block_count || child1 >= lvl->block_count)
+      return -PMF_EINVAL;
+
+    /* unexpectedly already free? */
+    if (!pmf_bitmap_try_set(lvl, child1))
+      return -PMF_EINVAL;
+
+    pmf_lf_stack_push(lvl, child1);
+    *out_idx = child0;
+
+    return 0;
+  }
 }
