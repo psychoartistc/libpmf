@@ -45,6 +45,21 @@ typedef int8_t pmf_i8;
 
 #define PMF_NULL NULL
 
+/*
+ * struct pmf_mmap_entry {
+ *  pmf_u64 base;
+ *  pmf_u64 length;
+ *  pmf_u8 type;
+ * };*/
+
+/*
+ * struct pmf_mmap {
+ *  struct pmf_mmap_entry *entries;
+ *  pmf_u64 entries_count;
+ * }; */
+/* this should return a memory map */
+struct pmf_mmap *pmf_get_mmap();
+
 /* these use an hhdm offset as an example */
 static inline void *pmf_p2v(pmf_u64 p) {
   return (void *)(p + 0x0000800000000000);

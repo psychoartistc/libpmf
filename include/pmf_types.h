@@ -10,6 +10,17 @@
 #define PMF_CACHE_ALIGN 64
 #define PMF_NIL_IDX 0xFFFFFFFF /* UINT32_MAX */
 
+struct pmf_mmap_entry {
+  pmf_u64 base;
+  pmf_u64 length;
+  pmf_u8 type;
+};
+
+struct pmf_mmap {
+  struct pmf_mmap_entry *entries;
+  pmf_u64 entries_count;
+};
+
 struct pmf_order_level {
   PMF_ATOMIC(pmf_u64) head;
 
