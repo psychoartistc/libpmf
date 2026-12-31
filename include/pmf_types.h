@@ -25,7 +25,7 @@ struct pmf_order_level {
   PMF_ATOMIC(pmf_u64) head;
 
   PMF_ATOMIC(pmf_u32) * next;
-  pmf_u64 *free_bmp;
+  PMF_ATOMIC(pmf_u64) * free_bmp;
 
   pmf_u64 block_count;
 
@@ -35,7 +35,6 @@ struct pmf_order_level {
 struct pmf_allocator {
   pmf_alignas(PMF_CACHE_ALIGN) struct pmf_order_level levels[PMF_MAX_ORDER + 1];
   pmf_u64 frame_count;
-  pmf_u8 initialized;
 };
 
 #endif

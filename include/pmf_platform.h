@@ -23,6 +23,14 @@ typedef int32_t pmf_i32;
 typedef int16_t pmf_i16;
 typedef int8_t pmf_i8;
 
+/* !!!! ONLY IF SIZEOF(UNSIGNED LONG) == 8 */
+/* 64 bit systems */
+#define PMF_UINT64_C(c) c##UL
+
+/* !!!! ONLY IF SIZEOF(UNSIGNED LONG LONG) == 8 */
+/* 32 bit systems */
+// #define PMF_UINT64_C(c) c##ULL
+
 #define PMF_ATOMIC(x) _Atomic(x)
 #define PMF_ATOMIC_INIT(obj, x) atomic_init(obj, x)
 #define PMF_ATOMIC_RELAXED memory_order_relaxed
