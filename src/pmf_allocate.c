@@ -21,7 +21,7 @@ int pmf_initialize_frames(struct pmf_allocator *alloc, pmf_u8 *types,
   pmf_u64 highest = 0;
 
   for (pmf_u64 i = 0; i < mmap->entries_count; ++i) {
-    struct pmf_mmap_entry *entry = &mmap->entries[i];
+    struct pmf_mmap_entry *entry = mmap->entries[i];
     if (!types_has(entry->type, types, types_count))
       continue;
 
@@ -80,6 +80,9 @@ int pmf_allocator_init_levels(struct pmf_allocator *alloc,
 
     lvl->next = (PMF_ATOMIC(pmf_u32) *)((pmf_u64)meta + offset);
     offset += space->next_bytes[order];
+
+    lvl->free_bmp = (PMF_ATOMIC(pmf_u64) *)(meta + offset);
+    offset += space->bmp_bytes[order];
 
     /* initialize next pointers */
     for (pmf_u64 i = 0; i < lvl->block_count; ++i)
@@ -223,3 +226,25 @@ pmf_u64 pmf_free_page_count(struct pmf_allocator *alloc) {
 
   return total;
 }
+
+struct pmf_alloc_result pmf_allocate(struct pmf_allocator *alloc,
+                                     pmf_u64 count) {
+  if (count == 0)
+    return (struct pmf_alloc_result){.phys = 0x0, .error = PMF_EINVAL, .ok = 0};
+
+  pmf_u64 order = pmf_order_for_count(count);
+  if (order > PMF_MAX_ORDER)
+    return (struct pmf_alloc_result){.phys = 0x0, .error = PMF_BADORD, .ok = 0};
+
+  pmf_u32 block;
+  int r = pmf_alloc_order(alloc, order, &block);
+  if (r < 0)
+    return (struct pmf_alloc_result){.phys = 0x0, .error = -r, .ok = 0};
+
+  pmf_u64 pfn = (pmf_u64)block << order;
+
+  return (struct pmf_alloc_result){
+      .phys = pfn * PMF_PAGE_SIZE, .error = 0, .ok = 1};
+}
+
+int pmf_free(struct pmf_allocator *alloc, pmf_u64 at, pmf_u64 count) {}

@@ -7,7 +7,7 @@ struct pmf_metadata pmf_reserve_metadata(struct pmf_allocator *alloc,
   struct pmf_mmap_entry *best = PMF_NULL;
 
   for (pmf_u64 i = 0; i < mmap->entries_count; i++) {
-    struct pmf_mmap_entry *entry = &mmap->entries[i];
+    struct pmf_mmap_entry *entry = mmap->entries[i];
     if (!entry || entry->type != type)
       continue;
 

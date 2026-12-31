@@ -7,6 +7,7 @@
 #define PMF_EINVAL 2
 #define PMF_EOFLOW 3
 #define PMF_DBFREE 4
+#define PMF_BADORD 5
 
 #define PMF_MAX_ORDER 10
 #define PMF_CACHE_ALIGN 64
@@ -20,7 +21,7 @@ struct pmf_mmap_entry {
 };
 
 struct pmf_mmap {
-  struct pmf_mmap_entry *entries;
+  struct pmf_mmap_entry **entries;
   pmf_u64 entries_count;
 };
 

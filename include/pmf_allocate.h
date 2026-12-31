@@ -45,4 +45,6 @@ pmf_u64 pmf_free_page_count(struct pmf_allocator *alloc);
 struct pmf_alloc_result pmf_allocate(struct pmf_allocator *alloc,
                                      pmf_u64 pages);
 
+int pmf_free(struct pmf_allocator *alloc, pmf_u64 at, pmf_u64 count);
+
 #endif
