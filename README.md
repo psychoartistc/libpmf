@@ -7,6 +7,10 @@ change your environment includes in pmf_platform.h, add all includes to a comfor
 
 ## example usage (limine)
 ```c
+/* WARNING! */
+/* do not forget about pmf_platform.h */
+/* please define pmf_p2v and pmf_v2p there using limine_hhdm_request *
+/
 static struct pmf_mmap get_mmap() {
   return (struct pmf_mmap){
       .entries = (struct pmf_mmap_entry **)memmap_request.response->entries,
