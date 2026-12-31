@@ -41,4 +41,13 @@ typedef int8_t pmf_i8;
 
 #define PMF_NULL NULL
 
+/* these use an hhdm offset as an example */
+static inline void *pmf_p2v(pmf_u64 p) {
+  return (void *)(p + 0x0000800000000000);
+}
+
+static inline pmf_u64 pmf_v2p(void *p) {
+  return (pmf_u64)p - 0x0000800000000000;
+}
+
 #endif
