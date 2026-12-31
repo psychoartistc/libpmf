@@ -3,6 +3,39 @@
 #include "pmf_lf_stack.h"
 #include "pmf_utils.h"
 
+static int types_has(pmf_u8 target, pmf_u8 *ty, pmf_u64 count) {
+  for (pmf_u64 i = 0; i < count; i++) {
+    pmf_u8 type = ty[i];
+    if (type == target)
+      return 1;
+  }
+  return 0;
+}
+
+int pmf_initialize_frames(struct pmf_allocator *alloc, pmf_u8 *types,
+                          pmf_u64 types_count) {
+  if (pmf_unlikely(!alloc || !types || types_count == 0))
+    return -PMF_EINVAL;
+
+  struct pmf_mmap *mmap = pmf_get_mmap();
+  pmf_u64 highest = 0;
+
+  for (pmf_u64 i = 0; i < mmap->entries_count; ++i) {
+    struct pmf_mmap_entry *entry = &mmap->entries[i];
+    if (!types_has(entry->type, types, types_count))
+      continue;
+
+    pmf_u64 end = entry->base + entry->length;
+    if (end > highest)
+      highest = end;
+  }
+
+  highest = pmf_align_up(highest, (pmf_u64)PMF_PAGE_SIZE << PMF_MAX_ORDER);
+  PMF_ATOMIC_INIT(&alloc->frame_count, highest / PMF_PAGE_SIZE);
+
+  return 0;
+}
+
 int pmf_metadata_bytes_needed(struct pmf_allocator *alloc,
                               struct pmf_level_space *out) {
   if (pmf_unlikely(!out || !alloc))
@@ -140,4 +173,53 @@ int pmf_free_order(struct pmf_allocator *alloc, pmf_u32 idx, pmf_u64 order) {
     pmf_lf_stack_push(lvl, idx);
     return 0;
   }
+}
+
+int pmf_free_block_range(struct pmf_allocator *alloc, pmf_u64 start,
+                         pmf_u64 end) {
+  if (start > end || (start % PMF_PAGE_SIZE) != 0 || (end % PMF_PAGE_SIZE) != 0)
+    return -PMF_EINVAL;
+
+  pmf_u64 addr = start;
+
+  while (addr < end) {
+    pmf_u64 remaining = end - addr;
+    pmf_u64 order = 0;
+
+    while (order < PMF_MAX_ORDER) {
+      pmf_u64 chunk = (pmf_u64)PMF_PAGE_SIZE << (order + 1);
+
+      if (chunk > remaining || (addr % chunk) != 0)
+        break;
+
+      ++order;
+    }
+
+    int r = pmf_free_order(alloc, (pmf_u32)((addr / PMF_PAGE_SIZE) >> order),
+                           order);
+    if (r < 0)
+      return r;
+
+    addr += (pmf_u64)PMF_PAGE_SIZE << order;
+  }
+  return 0;
+}
+
+pmf_u64 pmf_free_page_count(struct pmf_allocator *alloc) {
+  if (pmf_unlikely(!alloc))
+    return -PMF_EINVAL;
+
+  pmf_u64 total = 0;
+  for (pmf_u64 order = 0; order <= PMF_MAX_ORDER; ++order) {
+    struct pmf_order_level *lvl = &alloc->levels[order];
+
+    pmf_u64 words = pmf_div_ceil(lvl->block_count, 64);
+
+    for (pmf_u64 w = 0; w < words; ++w) {
+      pmf_u64 bits = PMF_ATOMIC_LOAD(&lvl->free_bmp[w], PMF_ATOMIC_RELAXED);
+      total += (pmf_u64)pmf_popcntll(bits) << order;
+    }
+  }
+
+  return total;
 }

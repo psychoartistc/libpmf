@@ -17,10 +17,14 @@ struct pmf_level_space {
   pmf_u64 total_bytes;
 };
 
+int pmf_initialize_frames(struct pmf_allocator *alloc, pmf_u8 *types,
+                          pmf_u64 types_count);
+
 int pmf_metadata_bytes_needed(struct pmf_allocator *alloc,
                               struct pmf_level_space *out);
 
-struct pmf_metadata pmf_reserve_metadata(pmf_u64 bytes, pmf_u8 type);
+struct pmf_metadata pmf_reserve_metadata(struct pmf_allocator *alloc,
+                                         pmf_u64 bytes, pmf_u8 type);
 
 int pmf_allocator_init_levels(struct pmf_allocator *alloc,
                               struct pmf_metadata *mt,
@@ -35,6 +39,8 @@ int pmf_free_order(struct pmf_allocator *alloc, pmf_u32 idx, pmf_u64 order);
 
 int pmf_free_block_range(struct pmf_allocator *alloc, pmf_u64 start,
                          pmf_u64 end);
+
+pmf_u64 pmf_free_page_count(struct pmf_allocator *alloc);
 
 struct pmf_alloc_result pmf_allocate(struct pmf_allocator *alloc,
                                      pmf_u64 pages);

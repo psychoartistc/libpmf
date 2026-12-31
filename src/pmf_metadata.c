@@ -1,7 +1,8 @@
 #include "pmf_allocate.h"
 #include "pmf_utils.h"
 
-struct pmf_metadata pmf_reserve_metadata(pmf_u64 bytes, pmf_u8 type) {
+struct pmf_metadata pmf_reserve_metadata(struct pmf_allocator *alloc,
+                                         pmf_u64 bytes, pmf_u8 type) {
   struct pmf_mmap *mmap = pmf_get_mmap();
   struct pmf_mmap_entry *best = PMF_NULL;
 

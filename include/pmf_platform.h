@@ -8,7 +8,7 @@
 
 #define pmf_alignas(x) _Alignas(x)
 
-#define pmf_popcntll(n) __builtin_popcountll(n);
+#define pmf_popcntll(n) __builtin_popcountll(n)
 
 #define pmf_likely(x) __builtin_expect(!!(x), 1)
 #define pmf_unlikely(x) __builtin_expect(!!(x), 0)
