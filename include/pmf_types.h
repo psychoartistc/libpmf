@@ -22,7 +22,8 @@ struct pmf_order_level {
 };
 
 struct pmf_allocator {
-  pmf_alignas(PMF_CACHE_ALIGN) pmf_u64 frame_count;
+  pmf_alignas(PMF_CACHE_ALIGN) struct pmf_order_level levels[PMF_MAX_ORDER + 1];
+  pmf_u64 frame_count;
   pmf_u8 initialized;
 };
 
